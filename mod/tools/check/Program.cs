@@ -102,7 +102,7 @@ static class P
         IReadOnlyList<UiControl> Arrange() => host.Arrange(W, H, id => Bind(host, id)).Single(f => f.Id == Probe.Id).Controls;
         UiControl Ctl(string name) => Arrange().First(x => x.Name == name);
         Vector2 Mid(UiControl x) => new(x.Bounds.X + x.Bounds.Width / 2, x.Bounds.Y + x.Bounds.Height / 2);
-        void Click(string name) { var p = Mid(Ctl(name)); host.PointerDown(p); host.PointerUp(); Frame(); }
+        void Click(string name) { var p = Mid(Ctl(name)); PZA.MeitouUi.PzaCheckInput.Click(host, p); Frame(); }
 
         Frame();
         Expect(host.IsRegistered(Probe.Id) && !host.IsOpen(Probe.Id), "the first frame registers the window (closed)");
@@ -123,7 +123,7 @@ static class P
         Click("Tick");
         Expect(Probe.Tick && Ctl("Tick").Properties.GetValueOrDefault("Checked") == "true", "PzaWindow.Tick: the tick box shows its state");
         var rows = Arrange().Where(x => x.Action.StartsWith("mygui:list:", StringComparison.Ordinal)).ToList();
-        if (rows.Count > 2) { host.PointerDown(Mid(rows[2])); host.PointerUp(); }
+        if (rows.Count > 2) { PZA.MeitouUi.PzaCheckInput.Click(host, Mid(rows[2])); }
         Expect(Probe.Selected == 2, "PzaWindow.Lines + a click: line 2 selected");
         Click("Slider@End#1");
         Expect(Probe.SliderPos == 9, $"the slider's + arrow: position 9 ({Ctl("lbSlider").Caption})");
@@ -140,7 +140,7 @@ static class P
         var grab = new Vector2(r0.X + r0.Width * 0.3f, r0.Y + 12);
         host.PointerDown(grab); host.PointerMove(grab + new Vector2(-384, 216)); Frame();
         Expect(Probe.Settings.WindowX == 0, "no save while the drag is on");
-        host.PointerUp(); Frame();
+        PZA.MeitouUi.PzaCheckInput.Release(host, grab + new Vector2(-384, 216)); Frame();
         Expect(Math.Abs(Probe.Settings.WindowX + 0.2) < 0.002 && Math.Abs(Probe.Settings.WindowY - 0.2) < 0.002,
             $"after the drag: place saved as a fraction of the screen ({Probe.Settings.WindowX}, {Probe.Settings.WindowY})");
 
@@ -243,7 +243,7 @@ static class P
         Probe.Window.Open(); PzaUi.Frame(host, W, H);
         IReadOnlyList<UiControl> Arrange() => host.Arrange(W, H, id => Bind(host, id)).Single(f => f.Id == Probe.Id).Controls;
         var tab = Arrange().First(x => x.Name == "Tabs@tab1");
-        host.PointerDown(new Vector2(tab.Bounds.X + tab.Bounds.Width / 2, tab.Bounds.Y + tab.Bounds.Height / 2)); host.PointerUp(); PzaUi.Frame(host, W, H);
+        PZA.MeitouUi.PzaCheckInput.Click(host, new Vector2(tab.Bounds.X + tab.Bounds.Width / 2, tab.Bounds.Y + tab.Bounds.Height / 2)); PzaUi.Frame(host, W, H);
         var c = Arrange();
         UiControl? F(int i) => c.FirstOrDefault(x => x.Name == "Face" + i);
         Expect(c.Any(x => x.Name == "lbFaces") && F(0) is not null && F(3) is not null, "the Faces tab shows its text and four portrait frames");
